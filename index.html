@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Galerie de produits — 3 cartes</title>
+  <style>
+    /* ====== Design tokens via variables ====== */
+    :root {
+      --bg: #0b0b0c;
+      --elev: #121316;
+      --text: #f4f6fb;
+      --muted: #c5c8d0;
+      --card: #16181d;
+      --accent: #7dd3fc; /* cyan-300 */
+      --accent-2: #a78bfa; /* violet-400 */
+      --ring: #22d3ee;  /* cyan-400 */
+      --ok: #34d399;    /* emerald-400 */
+      --danger: #fb7185;/* rose-400 */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --trans-fast: 180ms cubic-bezier(.2,.7,.2,1);
+      --trans-slow: 500ms cubic-bezier(.2,.7,.2,1);
+      --border: rgba(255,255,255,.08);
+      --img-bg: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+    }
+
+    /* Light theme overrides */
+    html[data-theme="light"] {
+      --bg: #f7f7fb;
+      --elev: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-2: #7c3aed;
+      --ring: #3b82f6;
+      --ok: #16a34a;
+      --danger: #e11d48;
+      --border: rgba(2,6,23,.08);
+      --shadow: 0 10px 30px rgba(2,6,23,.15);
+      --img-bg: linear-gradient(135deg, #60a5fa, #c084fc);
+    }
+
+    /* If auto, respect prefers-color-scheme */
+    html[data-theme="auto"] {
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: light) {
+      html[data-theme="auto"] {
+        --bg: #f7f7fb;
+        --elev: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --card: #ffffff;
+        --accent: #2563eb;
+        --accent-2: #7c3aed;
+        --ring: #3b82f6;
+        --ok: #16a34a;
+        --danger: #e11d48;
+        --border: rgba(2,6,23,.08);
+        --shadow: 0 10px 30px rgba(2,6,23,.15);
+        --img-bg: linear-gradient(135deg, #60a5fa, #c084fc);
+      }
+    }
+
+    /* ====== Base ====== */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 800px at 80% -10%, rgba(125, 211, 252, .18), transparent 60%),
+                  radial-gradient(800px 600px at -10% 20%, rgba(167, 139, 250, .18), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.04), transparent);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+      border-radius: 0 0 16px 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px;
+    }
+    .brand .dot {
+      inline-size: 12px; block-size: 12px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent), var(--accent-2));
+      box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 25%, transparent);
+    }
+
+    /* Theme toggle */
+    .toggle {
+      --size: 44px;
+      inline-size: var(--size);
+      block-size: var(--size);
+      border-radius: 999px;
+      background: var(--elev);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: grid; place-items: center;
+      cursor: pointer;
+      transition: transform var(--trans-fast), background var(--trans-fast), border-color var(--trans-fast);
+    }
+    .toggle:active { transform: scale(.97); }
+    .toggle svg { width: 22px; height: 22px; }
+
+    /* ====== Grid ====== */
+    .title {
+      margin: 32px 0 10px; font-size: clamp(22px, 3vw, 36px); font-weight: 800;
+    }
+    .subtitle { color: var(--muted); margin-bottom: 26px; }
+
+    .grid {
+      display: grid; gap: 22px;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    @media (min-width: 680px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 980px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    /* ====== Product Card ====== */
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--card), transparent 10%), var(--card));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transform: translateY(6px);
+      transition: transform var(--trans-fast), box-shadow var(--trans-fast), border-color var(--trans-fast);
+      isolation: isolate;
+    }
+    .card::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(800px 300px at 50% -100%, color-mix(in oklab, var(--ring) 35%, transparent), transparent 70%);
+      opacity: 0; transition: opacity var(--trans-fast);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .card:hover { transform: translateY(-6px); border-color: color-mix(in oklab, var(--ring) 25%, var(--border)); }
+    .card:hover::before { opacity: 1; }
+
+    .media {
+      aspect-ratio: 16/11; background: var(--img-bg);
+      position: relative; overflow: hidden;
+    }
+    .media img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transform: scale(1.05); transition: transform var(--trans-slow);
+      filter: saturate(1.05) contrast(1.03);
+    }
+    .card:hover .media img { transform: scale(1.12); }
+
+    .badge {
+      position: absolute; top: 12px; left: 12px;
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: color-mix(in oklab, var(--accent) 60%, transparent);
+      color: #001019;
+      border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
+      box-shadow: 0 6px 20px color-mix(in oklab, var(--accent) 35%, transparent);
+    }
+
+    .content { padding: 16px; position: relative; z-index: 1; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .title-sm { font-weight: 800; font-size: 18px; letter-spacing: .2px; }
+    .price { font-weight: 800; }
+    .desc { color: var(--muted); margin: 6px 0 12px; font-size: 14px; min-height: 3lh; }
+
+    .stars { display: inline-flex; gap: 2px; }
+    .stars svg { width: 16px; height: 16px; }
+
+    .actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 12px; padding: 10px 14px; font-weight: 700; border: 1px solid var(--border);
+      background: linear-gradient(180deg, color-mix(in oklab, var(--elev), transparent 15%), color-mix(in oklab, var(--elev), transparent 0%));
+      color: var(--text);
+      transition: transform var(--trans-fast), border-color var(--trans-fast), background var(--trans-fast);
+      will-change: transform;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--ring) 30%, var(--border)); }
+    .btn.primary {
+      background: linear-gradient(180deg, color-mix(in oklab, var(--ring) 20%, transparent), color-mix(in oklab, var(--ring) 10%, transparent));
+      border-color: color-mix(in oklab, var(--ring) 40%, var(--border));
+    }
+
+    /* ====== Progressive reveal ====== */
+    .reveal { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(2px); }
+    .reveal.is-visible { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); transition: transform 600ms cubic-bezier(.2,.7,.2,1), opacity 600ms cubic-bezier(.2,.7,.2,1), filter 600ms ease; transition-delay: var(--delay, 0ms); }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .card, .btn, .media img { transition: none; }
+      .reveal { opacity: 1; transform: none; filter: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar wrap" role="banner">
+    <div class="brand" aria-label="Chez Ackima boutique">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Galerie Produits</span>
+    </div>
+    <button class="toggle" id="themeToggle" type="button" aria-label="Basculer le thème (clair/sombre)" title="Basculer le thème">
+      <!-- Icon will be swapped by JS -->
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 011 1v2a1 1 0 11-2 0V4a1 1 0 011-1zm0 14a4 4 0 100-8 4 4 0 000 8zm8-4a1 1 0 010 2h-2a1 1 0 110-2h2zM6 13a1 1 0 110 2H4a1 1 0 110-2h2zm11.657-7.071a1 1 0 011.414 1.414l-1.414 1.414a1 1 0 11-1.414-1.414L17.657 5.93zM6.343 18.657a1 1 0 010-1.414l1.414-1.414a1 1 0 111.414 1.414L7.757 18.657a1 1 0 01-1.414 0zM18.07 17.657a1 1 0 00-1.414-1.414l-1.414 1.414a1 1 0 101.414 1.414l1.414-1.414zM7.757 5.93A1 1 0 106.343 4.515L4.93 5.93A1 1 0 106.343 7.343L7.757 5.93z"/></svg>
+    </button>
+  </header>
+
+  <main class="wrap" role="main">
+    <h1 class="title">Nouveautés</h1>
+    <p class="subtitle">Trois articles mis en avant — survolez pour voir les effets; le thème s’adapte automatiquement et peut être basculé.</p>
+
+    <section class="grid" aria-label="Galerie de produits">
+      <!-- Card 1 -->
+      <article class="card reveal" style="--delay: 80ms;" tabindex="0">
+        <figure class="media">
+          <!-- Image placeholder as inline SVG to avoid external calls -->
+          <img alt="Body en coton biologique" src="data:image/svg+xml;utf8,<?xml version='1.0' encoding='UTF-8'?><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 825' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%2360a5fa'/><stop offset='1' stop-color='%23c084fc'/></linearGradient></defs><rect width='1200' height='825' fill='url(%23g)'/><g fill='white' opacity='.9'><circle cx='170' cy='140' r='8'/><circle cx='210' cy='120' r='6'/><circle cx='250' cy='160' r='5'/></g><text x='60' y='760' font-family='system-ui,Segoe UI,Roboto' font-size='56' fill='white' opacity='.9'>Body coton bio</text></svg>"/>
+          <span class="badge">Nouveau</span>
+        </figure>
+        <div class="content">
+          <div class="row">
+            <h2 class="title-sm">Body bébé coton bio</h2>
+            <div class="price">6 500 FCFA</div>
+          </div>
+          <p class="desc">Ultra-doux, respirant et facile à laver. Idéal pour les peaux sensibles.</p>
+          <div class="row" aria-label="Note produit">
+            <div class="stars" title="4.7/5">
+              <!-- 5 stars -->
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" opacity=".45" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+            </div>
+            <span style="color:var(--muted); font-size:13px;">(128 avis)</span>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="button">Ajouter au panier</button>
+            <a class="btn" href="#">Voir</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="card reveal" style="--delay: 180ms;" tabindex="0">
+        <figure class="media">
+          <img alt="Pyjama en bambou" src="data:image/svg+xml;utf8,<?xml version='1.0' encoding='UTF-8'?><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 825' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%234f46e5'/><stop offset='1' stop-color='%23a855f7'/></linearGradient></defs><rect width='1200' height='825' fill='url(%23g)'/><g fill='white' opacity='.88'><rect x='120' y='140' width='220' height='120' rx='12'/><rect x='370' y='180' width='90' height='50' rx='8'/></g><text x='60' y='760' font-family='system-ui,Segoe UI,Roboto' font-size='56' fill='white' opacity='.9'>Pyjama bambou</text></svg>"/>
+          <span class="badge" style="background: color-mix(in oklab, var(--ok) 55%, transparent); border-color: color-mix(in oklab, var(--ok) 45%, transparent); box-shadow: 0 6px 20px color-mix(in oklab, var(--ok) 35%, transparent);">Best-seller</span>
+        </figure>
+        <div class="content">
+          <div class="row">
+            <h2 class="title-sm">Pyjama bébé en bambou</h2>
+            <div class="price">9 900 FCFA</div>
+          </div>
+          <p class="desc">Thermorégulation naturelle, stretch confortable et fermeture sécurisée.</p>
+          <div class="row" aria-label="Note produit">
+            <div class="stars" title="5/5">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+            </div>
+            <span style="color:var(--muted); font-size:13px;">(302 avis)</span>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="button">Ajouter au panier</button>
+            <a class="btn" href="#">Voir</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="card reveal" style="--delay: 280ms;" tabindex="0">
+        <figure class="media">
+          <img alt="Coffret naissance" src="data:image/svg+xml;utf8,<?xml version='1.0' encoding='UTF-8'?><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 825' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%2322d3ee'/><stop offset='1' stop-color='%2334d399'/></linearGradient></defs><rect width='1200' height='825' fill='url(%23g)'/><g fill='white' opacity='.9'><circle cx='250' cy='200' r='60'/><rect x='320' y='180' rx='20' width='500' height='120'/></g><text x='60' y='760' font-family='system-ui,Segoe UI,Roboto' font-size='56' fill='white' opacity='.9'>Coffret naissance</text></svg>"/>
+          <span class="badge" style="background: color-mix(in oklab, var(--danger) 55%, transparent); border-color: color-mix(in oklab, var(--danger) 45%, transparent); box-shadow: 0 6px 20px color-mix(in oklab, var(--danger) 35%, transparent);">-15%</span>
+        </figure>
+        <div class="content">
+          <div class="row">
+            <h2 class="title-sm">Coffret naissance complet</h2>
+            <div class="price">24 900 FCFA</div>
+          </div>
+          <p class="desc">Un pack prêt-à-offrir : body, bonnet, bavoirs, moufles et couverture.</p>
+          <div class="row" aria-label="Note produit">
+            <div class="stars" title="4.5/5">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" opacity=".45" aria-hidden="true"><path d="M12 .6l3.09 6.26 6.9 1-5 4.88 1.18 6.88L12 16.9l-6.17 3.26L7 12.74 2 7.86l6.9-1L12 .6z"/></svg>
+            </div>
+            <span style="color:var(--muted); font-size:13px;">(76 avis)</span>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="button">Ajouter au panier</button>
+            <a class="btn" href="#">Voir</a>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    // ====== Theme handling ======
+    (function() {
+      const KEY = 'theme-choice'; // 'light' | 'dark' | 'auto'
+      const root = document.documentElement;
+
+      function currentScheme() {
+        const pref = localStorage.getItem(KEY) || 'auto';
+        return pref;
+      }
+
+      function applyTheme(choice) {
+        root.setAttribute('data-theme', choice);
+        // Update icon
+        const btn = document.getElementById('themeToggle');
+        const isDark = getComputedStyle(root).getPropertyValue('--bg').trim().startsWith('#0') || matchMedia('(prefers-color-scheme: dark)').matches && (choice === 'auto');
+        btn.innerHTML = isDark
+          ? `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.64 13a9 9 0 11-10.63-10A7 7 0 1019 14.27c.94-.38 1.84-.88 2.64-1.5z"/></svg>`
+          : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 011 1v2a1 1 0 11-2 0V4a1 1 0 011-1zm0 14a4 4 0 100-8 4 4 0 000 8zm8-4a1 1 0 010 2h-2a1 1 0 110-2h2zM6 13a1 1 0 110 2H4a1 1 0 110-2h2zm11.657-7.071a1 1 0 011.414 1.414l-1.414 1.414a1 1 0 11-1.414-1.414L17.657 5.93zM6.343 18.657a1 1 0 010-1.414l1.414-1.414a1 1 0 111.414 1.414L7.757 18.657a1 1 0 01-1.414 0zM18.07 17.657a1 1 0 00-1.414-1.414l-1.414 1.414a1 1 0 101.414 1.414l1.414-1.414zM7.757 5.93A1 1 0 106.343 4.515L4.93 5.93A1 1 0 106.343 7.343L7.757 5.93z"/></svg>`;
+      }
+
+      // Initial load
+      applyTheme(currentScheme());
+
+      // Toggle order: auto -> dark -> light -> auto
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const cycle = { 'auto': 'dark', 'dark': 'light', 'light': 'auto' };
+        const next = cycle[currentScheme()];
+        localStorage.setItem(KEY, next);
+        applyTheme(next);
+      });
+
+      // React to OS change while in auto
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (currentScheme() === 'auto') applyTheme('auto');
+      });
+    })();
+
+    // ====== Progressive reveal with IntersectionObserver ======
+    (function() {
+      const cards = document.querySelectorAll('.reveal');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: .08 });
+
+      cards.forEach((el) => io.observe(el));
+    })();
+  </script>
+</body>
+</html>
